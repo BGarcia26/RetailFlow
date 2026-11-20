@@ -18,10 +18,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.retailflow.ui.components.AppearAnimated
+import com.example.retailflow.ui.components.CloudSyncCard
 import com.example.retailflow.ui.components.ConversionBar
 import com.example.retailflow.ui.theme.BrandBlue
 import com.example.retailflow.ui.theme.BuyerGreen
 import com.example.retailflow.ui.theme.TransitRed
+import com.example.retailflow.ui.viewmodel.CloudViewModel
 import com.example.retailflow.ui.viewmodel.HistoryViewModel
 import com.example.retailflow.util.FlowCalculations
 import com.example.retailflow.util.ShiftReport
@@ -34,6 +36,7 @@ private fun records(count: Int) = FlowCalculations.countLabel(count, "registro",
 fun ShiftDetailScreen(
     shiftId: Int,
     viewModel: HistoryViewModel,
+    cloudViewModel: CloudViewModel,
     onBackClick: () -> Unit
 ) {
     val historyList by viewModel.historyList.collectAsState()
@@ -213,6 +216,11 @@ fun ShiftDetailScreen(
                     Text(text = shift.accessSummary)
                 }
             }
+        }
+
+        // 6. Sincronización con el backend (Retrofit)
+        AppearAnimated(index = 5) {
+            CloudSyncCard(shift = shift, viewModel = cloudViewModel)
         }
     }
 }

@@ -3,9 +3,9 @@ package com.example.retailflow
 import com.example.retailflow.data.local.FlowEntryEntity
 import com.example.retailflow.data.local.HistoryEntity
 import com.example.retailflow.domain.AccessStatsCalculator
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 class AccessStatsCalculatorTest {
 

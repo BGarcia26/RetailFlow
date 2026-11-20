@@ -11,6 +11,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.retailflow.ui.screens.CaptureScreen
+import com.example.retailflow.ui.screens.CloudShiftsScreen
 import com.example.retailflow.ui.screens.DashboardScreen
 import com.example.retailflow.ui.screens.DemographicsScreen
 import com.example.retailflow.ui.screens.HistoryScreen
@@ -20,6 +21,7 @@ import com.example.retailflow.ui.screens.RecoverPasswordScreen
 import com.example.retailflow.ui.screens.RegisterScreen
 import com.example.retailflow.ui.screens.ShiftDetailScreen
 import com.example.retailflow.ui.viewmodel.AuthViewModel
+import com.example.retailflow.ui.viewmodel.CloudViewModel
 import com.example.retailflow.ui.viewmodel.HistoryViewModel
 
 private const val NAV_ANIM_MS = 350
@@ -35,6 +37,7 @@ fun AppNavGraph(
     navController: NavHostController,
     historyViewModel: HistoryViewModel,
     authViewModel: AuthViewModel,
+    cloudViewModel: CloudViewModel,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -99,7 +102,8 @@ fun AppNavGraph(
                 viewModel = historyViewModel,
                 onShiftClick = { shiftId ->
                     navController.navigate(Route.ShiftDetail.createRoute(shiftId))
-                }
+                },
+                onCloudClick = { navController.navigate(Route.Cloud.path) }
             )
         }
 
@@ -110,9 +114,12 @@ fun AppNavGraph(
             ShiftDetailScreen(
                 shiftId = shiftId,
                 viewModel = historyViewModel,
+                cloudViewModel = cloudViewModel,
                 onBackClick = { navController.popBackStack() }
             )
         }
+
+        composable(Route.Cloud.path) { CloudShiftsScreen(viewModel = cloudViewModel) }
 
         composable(Route.Profile.path) {
             ProfileScreen(

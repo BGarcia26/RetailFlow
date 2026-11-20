@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -24,13 +25,24 @@ import com.example.retailflow.ui.theme.InfoBg
 import com.example.retailflow.ui.theme.TransitRed
 import com.example.retailflow.ui.viewmodel.HistoryViewModel
 import com.example.retailflow.util.FlowCalculations
+import kotlinx.coroutines.delay
 
 @Composable
 fun HistoryScreen(
     viewModel: HistoryViewModel,
-    onShiftClick: (Int) -> Unit
+    onShiftClick: (Int) -> Unit,
+    onCloudClick: () -> Unit
 ) {
     val historyList by viewModel.historyList.collectAsState()
+    val syncMessage by viewModel.syncMessage.collectAsState()
+
+    // El aviso de subida se va solo; mientras dice "Subiendo..." se espera el resultado
+    LaunchedEffect(syncMessage) {
+        if (syncMessage != null && syncMessage?.contains("Subiendo") != true) {
+            delay(5000)
+            viewModel.clearSyncMessage()
+        }
+    }
     val currentEntries by viewModel.entriesList.collectAsState()
     val currentShiftPeople = currentEntries.sumOf { it.groupSize }
 
@@ -91,6 +103,26 @@ fun HistoryScreen(
                     }
                 }
             }
+        }
+
+        // Resultado de subir a la nube el turno recién cerrado
+        AnimatedVisibility(visible = syncMessage != null) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+            ) {
+                Text(
+                    text = syncMessage.orEmpty(),
+                    modifier = Modifier.padding(12.dp),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+
+        OutlinedButton(onClick = onCloudClick, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.Cloud, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Ver turnos en la nube")
         }
 
         // 1. Filtro por Fecha o Hora exacta
@@ -194,6 +226,11 @@ fun HistoryScreen(
                                     text = "Solo Tránsito (Fuga): ${record.transitOnlyPercentage}%",
                                     color = TransitRed,
                                     fontWeight = FontWeight.Medium
+                                )
+                                Text(
+                                    text = if (record.remoteId != null) "☁️ En la nube" else "📱 Solo en el teléfono",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (record.remoteId != null) BrandBlue else Color.Gray
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(

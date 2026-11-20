@@ -18,5 +18,7 @@ data class HistoryEntity(
     val soloCount: Int = 0,
     val coupleCount: Int = 0,
     val groupCount: Int = 0,
-    val accessSummary: String = "Sin desglose por acceso"
+    val accessSummary: String = "Sin desglose por acceso",
+    // id del turno en el backend; null = todavía no se sube a la nube
+    val remoteId: Long? = null
 )
