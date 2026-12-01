@@ -1,6 +1,7 @@
 package com.example.retailflow.data.remote
 
 import com.example.retailflow.BuildConfig
+import com.example.retailflow.data.remote.weather.WeatherApi
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -34,4 +35,19 @@ object RetrofitClient {
 
     // by lazy: no se construye hasta la primera petición
     val api: ApiService by lazy { create() }
+
+    // ---------- API externa (Open-Meteo) ----------
+
+    /** Segunda URL base: un servicio de terceros, separado de nuestro backend. */
+    const val WEATHER_BASE_URL = "https://api.open-meteo.com/"
+
+    fun createWeather(baseUrl: String = WEATHER_BASE_URL): WeatherApi =
+        Retrofit.Builder()
+            .baseUrl(baseUrl)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(WeatherApi::class.java)
+
+    val weatherApi: WeatherApi by lazy { createWeather() }
 }

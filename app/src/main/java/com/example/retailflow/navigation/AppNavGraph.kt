@@ -23,6 +23,7 @@ import com.example.retailflow.ui.screens.ShiftDetailScreen
 import com.example.retailflow.ui.viewmodel.AuthViewModel
 import com.example.retailflow.ui.viewmodel.CloudViewModel
 import com.example.retailflow.ui.viewmodel.HistoryViewModel
+import com.example.retailflow.ui.viewmodel.WeatherViewModel
 
 private const val NAV_ANIM_MS = 350
 
@@ -38,6 +39,7 @@ fun AppNavGraph(
     historyViewModel: HistoryViewModel,
     authViewModel: AuthViewModel,
     cloudViewModel: CloudViewModel,
+    weatherViewModel: WeatherViewModel,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -91,7 +93,9 @@ fun AppNavGraph(
             RecoverPasswordScreen(onBackClick = { navController.popBackStack() })
         }
 
-        composable(Route.Dashboard.path) { DashboardScreen(viewModel = historyViewModel) }
+        composable(Route.Dashboard.path) {
+            DashboardScreen(viewModel = historyViewModel, weatherViewModel = weatherViewModel)
+        }
 
         composable(Route.Capture.path) { CaptureScreen(viewModel = historyViewModel) }
 

@@ -23,6 +23,7 @@ import com.example.retailflow.data.remote.RetrofitClient
 import com.example.retailflow.data.repository.FlowRepository
 import com.example.retailflow.data.repository.RemoteTurnoRepository
 import com.example.retailflow.data.repository.UserRepository
+import com.example.retailflow.data.repository.WeatherRepository
 import com.example.retailflow.navigation.AppNavGraph
 import com.example.retailflow.navigation.Route
 import com.example.retailflow.ui.components.AppBottomBar
@@ -32,6 +33,7 @@ import com.example.retailflow.ui.viewmodel.AppViewModelFactory
 import com.example.retailflow.ui.viewmodel.AuthViewModel
 import com.example.retailflow.ui.viewmodel.CloudViewModel
 import com.example.retailflow.ui.viewmodel.HistoryViewModel
+import com.example.retailflow.ui.viewmodel.WeatherViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,12 +58,18 @@ fun RetailFlowApp() {
     val factory = remember {
         val db = AppDatabase.getInstance(context)
         val remoteRepository = RemoteTurnoRepository(RetrofitClient.api)
-        AppViewModelFactory(FlowRepository(db, remoteRepository), UserRepository(db.userDao()), remoteRepository)
+        AppViewModelFactory(
+            FlowRepository(db, remoteRepository),
+            UserRepository(db.userDao()),
+            remoteRepository,
+            WeatherRepository(RetrofitClient.weatherApi)
+        )
     }
     // Creados aquí (scope de la Activity): TODAS las pantallas comparten la misma instancia
     val historyViewModel: HistoryViewModel = viewModel(factory = factory)
     val authViewModel: AuthViewModel = viewModel(factory = factory)
     val cloudViewModel: CloudViewModel = viewModel(factory = factory)
+    val weatherViewModel: WeatherViewModel = viewModel(factory = factory)
 
     // currentRoute es null el primer instante: no se muestran barras hasta saber en qué pantalla estamos
     val showBars = currentRoute != null && !Route.isAuthRoute(currentRoute)
@@ -115,6 +123,7 @@ fun RetailFlowApp() {
             historyViewModel = historyViewModel,
             authViewModel = authViewModel,
             cloudViewModel = cloudViewModel,
+            weatherViewModel = weatherViewModel,
             modifier = Modifier.padding(innerPadding)
         )
     }

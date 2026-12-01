@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.retailflow.data.repository.FlowRepository
 import com.example.retailflow.data.repository.RemoteTurnoRepository
+import com.example.retailflow.data.repository.WeatherRepository
 import com.example.retailflow.data.repository.UserRepository
 
 /**
@@ -14,7 +15,8 @@ import com.example.retailflow.data.repository.UserRepository
 class AppViewModelFactory(
     private val flowRepository: FlowRepository,
     private val userRepository: UserRepository,
-    private val remoteRepository: RemoteTurnoRepository
+    private val remoteRepository: RemoteTurnoRepository,
+    private val weatherRepository: WeatherRepository
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
@@ -22,6 +24,7 @@ class AppViewModelFactory(
         modelClass.isAssignableFrom(HistoryViewModel::class.java) -> HistoryViewModel(flowRepository) as T
         modelClass.isAssignableFrom(AuthViewModel::class.java) -> AuthViewModel(userRepository) as T
         modelClass.isAssignableFrom(CloudViewModel::class.java) -> CloudViewModel(flowRepository, remoteRepository) as T
+        modelClass.isAssignableFrom(WeatherViewModel::class.java) -> WeatherViewModel(weatherRepository) as T
         else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
 }
