@@ -19,7 +19,9 @@ import com.example.retailflow.ui.components.ConversionBar
 import com.example.retailflow.ui.theme.BrandBlue
 import com.example.retailflow.ui.theme.BuyerGreen
 import com.example.retailflow.ui.theme.TransitRed
+import com.example.retailflow.ui.components.WeatherCard
 import com.example.retailflow.ui.viewmodel.HistoryViewModel
+import com.example.retailflow.ui.viewmodel.WeatherViewModel
 import com.example.retailflow.util.FlowCalculations
 
 /**
@@ -28,7 +30,7 @@ import com.example.retailflow.util.FlowCalculations
  * + (los registros del turno en curso, desde flow_entries).
  */
 @Composable
-fun DashboardScreen(viewModel: HistoryViewModel) {
+fun DashboardScreen(viewModel: HistoryViewModel, weatherViewModel: WeatherViewModel) {
     val entries by viewModel.entriesList.collectAsState()
     val history by viewModel.historyList.collectAsState()
     val accessTotals by viewModel.accessTotals.collectAsState()
@@ -41,6 +43,9 @@ fun DashboardScreen(viewModel: HistoryViewModel) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // API externa (Open-Meteo): contexto del clima, separado de los datos propios
+        item(key = "clima") { WeatherCard(viewModel = weatherViewModel) }
+
         item(key = "resumen") {
             AppearAnimated(index = 0) {
                 Card(

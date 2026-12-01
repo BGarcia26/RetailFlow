@@ -3,10 +3,10 @@ package com.example.retailflow
 import com.example.retailflow.data.local.FlowEntryEntity
 import com.example.retailflow.domain.ShiftSummarizer
 import com.example.retailflow.util.ShiftReport
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.util.Calendar
 
 class ShiftSummarizerTest {

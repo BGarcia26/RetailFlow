@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android bloquea HTTP sin cifrar desde la versión 9. Render usa HTTPS, así que no le afecta.
+    Solo se permite HTTP hacia el backend corriendo en el propio PC (10.0.2.2 desde el emulador).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

@@ -1,0 +1,17 @@
+﻿> keytool -list -v -keystore keystore/retailflow-release.jks
+Keystore type: PKCS12
+Alias name: retailflow
+Creation date: 01-12-2026
+Entry type: PrivateKeyEntry
+Owner: CN=Benjamin Garcia, OU=DSY1105 Desarrollo de Aplicaciones Moviles, O=Duoc UC, L=Santiago, C=CL
+Valid from: Tue Dec 01 13:31:51 CLST 2026 until: Sat Apr 18 12:31:51 CLT 2054
+SHA256: A0:D9:AE:C8:9D:F3:1D:B7:10:AA:53:AD:93:75:93:56:E4:88:9A:E1:BB:76:9E:5C:3E:1F:39:40:E9:A1:E1:84
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+
+> apksigner verify --verbose --print-certs apk/RetailFlow-release.apk   (11.4 MB)
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Number of signers: 1
+Signer #1 certificate DN: CN=Benjamin Garcia, OU=DSY1105 Desarrollo de Aplicaciones Moviles, O=Duoc UC, L=Santiago, C=CL
+Signer #1 certificate SHA-256 digest: a0d9aec89df31db710aa53ad93759356e4889ae1bb769e5c3e1f3940e9a1e184

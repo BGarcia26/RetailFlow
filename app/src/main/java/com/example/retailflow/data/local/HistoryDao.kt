@@ -17,6 +17,13 @@ interface HistoryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRecord(record: HistoryEntity): Long // devuelve el id del turno recién guardado
 
+    @Query("SELECT * FROM flow_history WHERE id = :id")
+    suspend fun getHistoryById(id: Int): HistoryEntity?
+
+    // Marca un turno como subido (remoteId = id del servidor) o como solo local (null)
+    @Query("UPDATE flow_history SET remoteId = :remoteId WHERE id = :id")
+    suspend fun setRemoteId(id: Int, remoteId: Long?)
+
     // Recalcula el día de la semana desde la fecha ("%w" da 0 = domingo). Repara los turnos antiguos
     // que quedaron guardados como "(Hoy)", "(Ayer)" o con un día equivocado. Solo cambia datos, no el
     // esquema, por eso no necesita una migración. Las fechas inválidas no se tocan: darían NULL.

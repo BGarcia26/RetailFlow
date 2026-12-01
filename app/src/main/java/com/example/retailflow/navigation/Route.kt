@@ -13,6 +13,7 @@ sealed class Route(val path: String) {
         fun createRoute(shiftId: Int) = "shift_detail/$shiftId"
     }
     object Profile : Route("profile")
+    object Cloud : Route("cloud_shifts")
 
     companion object {
         /** Pantallas sin barra superior/inferior (flujo de acceso). */

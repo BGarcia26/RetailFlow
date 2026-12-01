@@ -39,6 +39,14 @@ class HistoryViewModel(private val repo: FlowRepository) : ViewModel() {
 
     private var timerJob: Job? = null
 
+    // Resultado de subir a la nube el turno recién cerrado; la pantalla lo muestra y lo limpia
+    private val _syncMessage = MutableStateFlow<String?>(null)
+    val syncMessage: StateFlow<String?> = _syncMessage
+
+    fun clearSyncMessage() {
+        _syncMessage.value = null
+    }
+
     init {
         viewModelScope.launch {
             repo.repairDateLabels()
@@ -145,10 +153,18 @@ class HistoryViewModel(private val repo: FlowRepository) : ViewModel() {
         viewModelScope.launch {
             val entries = entriesList.value
             val record = ShiftSummarizer.summarize(entries) ?: return@launch
-            repo.closeShift(record, AccessStatsCalculator.fromEntries(entries))
+            val shiftId = repo.closeShift(record, AccessStatsCalculator.fromEntries(entries))
             _timerSeconds.value = 0
             _isSamplingActive.value = false
             timerJob?.cancel()
+
+            // Primero se guarda en Room (siempre funciona) y después se intenta subir.
+            // Si no hay internet el turno no se pierde: se puede subir luego desde su detalle.
+            _syncMessage.value = "☁️ Subiendo turno a la nube..."
+            _syncMessage.value = repo.uploadShift(shiftId).fold(
+                onSuccess = { "☁️ Turno guardado y subido a la nube" },
+                onFailure = { "📱 Turno guardado en el teléfono. No se pudo subir: ${it.message}" }
+            )
         }
     }
 }

@@ -6,6 +6,8 @@ import com.example.retailflow.data.local.AppDatabase
 import com.example.retailflow.data.local.FlowEntryEntity
 import com.example.retailflow.data.local.HistoryEntity
 import com.example.retailflow.data.local.ShiftAccessEntity
+import com.example.retailflow.data.remote.TurnoResponse
+import com.example.retailflow.data.remote.toRequest
 import com.example.retailflow.domain.AccessStatsCalculator
 import kotlinx.coroutines.flow.Flow
 
@@ -13,8 +15,12 @@ import kotlinx.coroutines.flow.Flow
  * Única puerta de acceso a los datos de flujo/historial.
  * El ViewModel ya no conoce el DAO: si mañana los datos vinieran de una API,
  * solo cambia este archivo.
+ * Room es la fuente principal (funciona sin internet); la nube es una copia que se sincroniza.
  */
-class FlowRepository(private val db: AppDatabase) {
+class FlowRepository(
+    private val db: AppDatabase,
+    private val remote: RemoteTurnoRepository
+) {
     private val dao = db.historyDao()
 
     val history: Flow<List<HistoryEntity>> = dao.getAllHistory()
@@ -48,13 +54,40 @@ class FlowRepository(private val db: AppDatabase) {
 
     /**
      * Guarda el turno, sus estadísticas por acceso y limpia los registros en vivo
-     * en UNA transacción (o se hace todo o nada).
+     * en UNA transacción (o se hace todo o nada). Devuelve el id local del turno.
      */
-    suspend fun closeShift(record: HistoryEntity, accessStats: List<ShiftAccessEntity>) {
+    suspend fun closeShift(record: HistoryEntity, accessStats: List<ShiftAccessEntity>): Int =
         db.withTransaction {
             val shiftId = dao.insertRecord(record).toInt()
             dao.insertAccessStats(accessStats.map { it.copy(shiftId = shiftId) })
             dao.clearAllEntries()
+            shiftId
         }
+
+    // ---------- NUBE (Retrofit) ----------
+
+    /** POST: sube un turno y guarda en Room el id que asignó el servidor. */
+    suspend fun uploadShift(shiftId: Int): Result<TurnoResponse> {
+        val shift = dao.getHistoryById(shiftId)
+            ?: return Result.failure(ApiException("El turno ya no existe en el teléfono"))
+        return remote.create(shift.toRequest()).onSuccess { dao.setRemoteId(shift.id, it.id) }
     }
+
+    /**
+     * DELETE: borra la copia en la nube; el turno sigue en el teléfono.
+     * Si el servidor ya no lo tenía (404) el resultado es el mismo, así que también se desvincula.
+     */
+    suspend fun deleteFromCloud(shift: HistoryEntity): Result<Unit> {
+        val remoteId = shift.remoteId ?: return Result.success(Unit)
+        val result = remote.delete(remoteId)
+        val alreadyGone = (result.exceptionOrNull() as? ApiException)?.code == 404
+        if (result.isSuccess || alreadyGone) {
+            dao.setRemoteId(shift.id, null)
+            return Result.success(Unit)
+        }
+        return result
+    }
+
+    /** Si al consultar la nube el turno ya no existe (lo borraron desde otro lado), se desvincula. */
+    suspend fun unlinkFromCloud(shiftId: Int) = dao.setRemoteId(shiftId, null)
 }
