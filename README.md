@@ -22,7 +22,7 @@ Permite a los supervisores de tienda registrar en tiempo real ingresos por rango
 | Integrante | GitHub |
 |---|---|
 | Benjamín García | [@BGarcia26](https://github.com/BGarcia26) |
-| Nicolás | _(usuario de GitHub)_ |
+| Nicolás Lara | [@NicoLara28](https://github.com/NicoLara28) |
 
 ---
 
