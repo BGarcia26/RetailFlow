@@ -1,28 +1,32 @@
 # 🛒 RetailFlow - Sistema de Monitoreo y Análisis de Flujo en Retail
 
-**RetailFlow** es una aplicación móvil nativa para Android diseñada para la toma de muestras, análisis demográfico y control de tránsito de personas en accesos de tiendas y centros comerciales. 
+**RetailFlow** es una aplicación móvil nativa para Android diseñada para la toma de muestras, análisis demográfico y control de tránsito de personas en accesos de tiendas y centros comerciales.
 
-Permite a los supervisores de tienda registrar en tiempo real ingresos por rango etario, sentido de circulación, acompañamiento y conversión de compra, consolidando la información en una base de datos local SQLite mediante **Room** y sincronizando los turnos cerrados con un **backend Spring Boot** mediante **Retrofit**.
+Permite a los supervisores de tienda registrar en tiempo real ingresos por rango etario, sentido de circulación, acompañamiento y conversión de compra, consolidando la información en una base de datos local SQLite mediante **Room**, sincronizando los turnos cerrados con un **microservicio propio en Spring Boot** y mostrando el clima actual desde una **API externa**, ambos mediante **Retrofit**.
 
----
-
-## 🛠️ Tecnologías y Arquitectura
-
-La aplicación está desarrollada siguiendo las buenas prácticas recomendadas por Google para el desarrollo nativo en Android:
-
-* **Lenguaje:** Kotlin
-* **UI Framework:** Jetpack Compose (Declarativo)
-* **Arquitectura:** MVVM (Model-View-ViewModel) con capa de repositorios
-* **Persistencia Local:** Room Database (SQLite), versión 7 con migraciones `MIGRATION_4_5`, `MIGRATION_5_6` y `MIGRATION_6_7`
-* **Conexión a la nube:** Retrofit 2 + Gson contra la API REST de [RetailFlow-backend](../RetailFlow-backend) (Spring Boot, desplegable en Render)
-* **Asincronía:** Corrutinas de Kotlin + StateFlow
-* **Navegación:** Navigation Component con `NavHost` y rutas tipadas (`Route`)
-* **Diseño:** Material Design 3
-* **Tests:** JUnit 5, Kotest, MockK y MockWebServer
+| Repositorio | Contenido |
+|---|---|
+| [BGarcia26/RetailFlow](https://github.com/BGarcia26/RetailFlow) | App móvil (Kotlin + Jetpack Compose) |
+| [BGarcia26/RetailFlow-backend](https://github.com/BGarcia26/RetailFlow-backend) | Microservicio de turnos (Spring Boot + PostgreSQL), desplegado en Render |
 
 ---
 
-## 📱 Pantallas y Funcionalidades
+## 1. 📛 Nombre del proyecto
+
+**RetailFlow** - Monitoreo de flujo de personas y conversión de compra para la sucursal Mall Plaza Sur (Rincón Sur).
+
+---
+
+## 2. 👥 Integrantes
+
+| Integrante | GitHub |
+|---|---|
+| Benjamín García | [@BGarcia26](https://github.com/BGarcia26) |
+| _(nombre del segundo integrante)_ | _(usuario de GitHub)_ |
+
+---
+
+## 3. 📱 Funcionalidades
 
 1. **🔐 Autenticación (`LoginScreen`):**
    * Validación en vivo del formato del correo mediante `AuthViewModel` e inmutabilidad con `LoginUiState`.
@@ -33,10 +37,9 @@ La aplicación está desarrollada siguiendo las buenas prácticas recomendadas p
 3. **🔑 Recuperar contraseña (`RecoverPasswordScreen`):**
    * Valida el dominio corporativo y simula el envío del código con una corrutina (no se envía ningún correo real).
 4. **📊 Dashboard (`DashboardScreen`):**
-   * Vista consolidada por punto de acceso (*Conexión Mall, Estacionamiento, Calle Externa, Pasarela Metro*).
-   * Cálculo en vivo de porcentaje de compradores vs. tránsito.
-   * Datos reales: suma de **todos los turnos cerrados** (tabla `shift_access_stats`, personas y compradores por acceso) más el turno en curso. Ya no usa cifras base inventadas.
-   * La app parte sin datos de ejemplo. Los turnos cerrados antes de la versión 6 de la BD reparten los compradores por acceso de forma estimada (proporcional); los turnos nuevos guardan el valor exacto.
+   * **Clima actual en Santiago** desde la API externa Open-Meteo (temperatura, sensación térmica, humedad y viento), con botón para actualizar. Sirve de contexto: la lluvia o el calor cambian el flujo de personas.
+   * Vista consolidada por punto de acceso (*Conexión Mall, Estacionamiento, Calle Externa, Pasarela Metro*) con el porcentaje de compradores vs. tránsito.
+   * Datos reales: suma de **todos los turnos cerrados** (tabla `shift_access_stats`) más el turno en curso.
 5. **⏱️ Consola de Muestreo (`CaptureScreen`):**
    * Temporizador asíncrono controlado con corrutinas (`delay`).
    * Captura en 1-Tap por grupo etario (*Niños, Jóvenes, Adultos, Seniors*) y tipo de visita (*Solo, Pareja, Grupo*), con vibración al guardar.
@@ -44,39 +47,117 @@ La aplicación está desarrollada siguiendo las buenas prácticas recomendadas p
    * Métricas detalladas del turno en curso con opción de borrado o edición.
    * Editar un registro (`EditEntryDialog`) recalcula edad, tipo de visita y tamaño del grupo. Borrarlo ofrece "Deshacer".
 7. **📜 Historial y Detalles (`HistoryScreen` / `ShiftDetailScreen`):**
-   * Cierre de turno con confirmación y almacenamiento persistente de históricos.
-   * Al cerrar un turno se guarda primero en Room y luego se sube a la nube. Si no hay conexión el turno no se pierde: queda "📱 Solo en el teléfono" y se puede subir después.
-   * Compartir el reporte de un turno con `Intent.ACTION_SEND`.
+   * Cierre de turno con confirmación. Se guarda primero en Room y luego se sube al microservicio. Si no hay conexión el turno no se pierde: queda "📱 Solo en el teléfono" y se puede subir después.
    * Tarjeta **Nube** en el detalle: subir (POST), ver la observación (GET), editarla (PUT) y eliminar la copia del servidor (DELETE).
+   * Compartir el reporte de un turno con `Intent.ACTION_SEND`.
 8. **☁️ Turnos en la Nube (`CloudShiftsScreen`):**
-   * Lista lo que hay en el servidor (GET), con estados de carga, error con "Reintentar" y lista vacía.
+   * Lista lo que hay en el microservicio (GET), con estados de carga, error con "Reintentar" y lista vacía.
 9. **👤 Perfil y foto (`ProfileScreen`):**
    * Foto desde la cámara (`TakePicture` + `FileProvider`) o la galería (`PickVisualMedia`), sin permisos peligrosos.
-   * La imagen se reduce, se corrige su rotación EXIF y se guarda en `filesDir/avatars`; la ruta queda en Room y la foto anterior se borra.
+
+**Tecnologías:** Kotlin, Jetpack Compose, Material 3, MVVM con repositorios, Room (SQLite, versión 7), Retrofit 2 + Gson, corrutinas + StateFlow, Navigation Compose. Tests con JUnit 5, Kotest, MockK y MockWebServer.
 
 ---
 
-## ☁️ Conexión con el backend (Retrofit)
+## 4. 🔗 Endpoints utilizados
 
-| Pieza | Dónde | Qué hace |
+### Microservicio propio (Spring Boot) - [RetailFlow-backend](https://github.com/BGarcia26/RetailFlow-backend)
+
+URL base en producción (Render): `https://retailflow-api-7kxw.onrender.com/`
+
+| Método | Endpoint | Uso en la app |
 |---|---|---|
-| Permiso de internet | `AndroidManifest.xml` | `android.permission.INTERNET`, y `network_security_config.xml` permite HTTP solo hacia el PC (`10.0.2.2`) |
-| Dependencias | `app/build.gradle.kts` | `retrofit` y `converter-gson` 2.11.0 |
-| `ApiService` | `data/remote/ApiService.kt` | Los métodos HTTP: `GET`, `POST`, `PUT` y `DELETE` sobre `api/turnos` |
-| `RetrofitClient` | `data/remote/RetrofitClient.kt` | URL base, conversor Gson y tiempos de espera |
-| `RemoteTurnoRepository` | `data/repository/` | Envuelve la API y traduce errores (sin red, 404, 500) a mensajes en español |
+| GET | `/api/turnos` | Pantalla "Turnos en la nube" |
+| GET | `/api/turnos/{id}` | Tarjeta Nube del detalle (lee la observación) |
+| POST | `/api/turnos` | Al cerrar un turno o con "Subir a la nube" |
+| PUT | `/api/turnos/{id}` | "Editar" la observación del turno |
+| DELETE | `/api/turnos/{id}` | "Eliminar" la copia de la nube |
+| GET | `/api/health` | Comprobar que el servicio está activo (y despertarlo) |
 
-La **URL base** se cambia en `gradle.properties`, sin tocar el código:
+### API externa - [Open-Meteo](https://open-meteo.com) (gratuita, sin clave)
 
-```properties
-# Backend en el PC, visto desde el emulador
-retailflow.apiBaseUrl=http://10.0.2.2:8080/
-# Backend en Render
-retailflow.apiBaseUrl=https://<tu-servicio>.onrender.com/
+| Método | Endpoint | Uso en la app |
+|---|---|---|
+| GET | `https://api.open-meteo.com/v1/forecast?latitude=-33.45&longitude=-70.66&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=America/Santiago` | Tarjeta "Clima en Santiago" del Dashboard |
+
+La API externa usa su propia instancia de Retrofit y su propio repositorio: no lee ni escribe en Room ni en el microservicio.
+
+### Dónde está cada pieza de Retrofit
+
+| Pieza | Archivo |
+|---|---|
+| Permiso de internet | `app/src/main/AndroidManifest.xml` |
+| Dependencias | `app/build.gradle.kts` (`retrofit` y `converter-gson` 2.11.0) |
+| Métodos HTTP del microservicio | `data/remote/ApiService.kt` |
+| Métodos HTTP de la API externa | `data/remote/weather/WeatherApi.kt` |
+| URLs base | `data/remote/RetrofitClient.kt` (la del microservicio se cambia en `gradle.properties`) |
+| Repositorios | `data/repository/RemoteTurnoRepository.kt`, `WeatherRepository.kt`, `FlowRepository.kt` |
+
+---
+
+## 5. ▶️ Pasos para ejecutar
+
+### Requisitos
+* Android Studio con un emulador o un teléfono con Android 7.0 (API 24) o superior.
+* Gradle debe ejecutarse con **JDK 17 o 21** (Kotlin 2.0.21 no reconoce JDK 25). En Android Studio: *Settings → Build Tools → Gradle → Gradle JDK*.
+
+### Opción A: instalar el APK firmado
+```bash
+adb install apk/RetailFlow-release.apk
 ```
 
-Room sigue siendo la base principal: la app funciona sin internet y la nube es una copia.
-Cada turno guarda en `remoteId` el id que le asignó el servidor (`null` = todavía no se sube).
+### Opción B: ejecutar desde el código
+1. Clonar el repositorio y abrirlo en Android Studio.
+2. Esperar la sincronización de Gradle y pulsar **Run ▶**.
+3. En la app, crear una cuenta desde **"Crear cuenta"** (correo `@rinconsur.com`).
+
+### Backend
+* Ya está desplegado en Render. El plan gratuito lo suspende tras unos 15 minutos sin uso: antes de usar la app abrir `https://retailflow-api-7kxw.onrender.com/api/health` y esperar `{"status":"ok"}` (puede tardar cerca de un minuto).
+* Para usarlo en el PC, ver el README de [RetailFlow-backend](https://github.com/BGarcia26/RetailFlow-backend) y cambiar en `gradle.properties`: `retailflow.apiBaseUrl=http://10.0.2.2:8080/`.
+
+### Tests y cobertura
+```bash
+./gradlew :app:testDebugUnitTest
+```
+```bash
+./gradlew :app:jacocoLogicVerification
+```
+El segundo comando corre los tests, genera el reporte en `app/build/reports/jacoco/jacocoLogicReport/html/index.html` y **falla si la cobertura de la lógica baja del 80 %**.
+
+**Resultado:** 101 tests, todos pasan. Cobertura de la lógica (ViewModels, Repositories, capa remota, domain y util): **97,9 % de líneas**, 92,4 % de instrucciones y 80,5 % de ramas. Las pantallas Compose quedan fuera de la medición; también `ImageUtils`, que solo funciona en un dispositivo.
+
+| Test | Herramientas | Qué comprueba |
+|---|---|---|
+| `AuthViewModelTest` | Kotest + MockK + coroutines-test | Login, registro, validaciones, sesión y foto de perfil |
+| `HistoryViewModelTest` | Kotest + MockK + coroutines-test | Captura, edición, borrado, temporizador y cierre de turno con subida a la nube |
+| `CloudViewModelTest`, `WeatherViewModelTest` | Kotest + MockK | Estados de la nube y del clima |
+| `FlowRepositoryTest`, `UserRepositoryTest` | Kotest + MockK | Room + nube, transacciones, registro y login |
+| `RemoteTurnoRepositoryTest`, `WeatherRepositoryTest` | Kotest + MockK | Éxitos, errores HTTP y falta de conexión |
+| `ApiServiceTest`, `WeatherApiTest`, `RetrofitClientTest` | Kotest + MockWebServer | Método, ruta, parámetros y JSON de cada petición |
+| `ValidatorsTest`, `FlowCalculationsTest`, ... | JUnit 5 | Lógica pura de la app |
+
+---
+
+## 6. 🔏 APK firmado y llave .jks
+
+| Archivo | Descripción |
+|---|---|
+| `apk/RetailFlow-release.apk` | APK de release firmado |
+| `keystore/retailflow-release.jks` | Llave de firma (PKCS12, RSA 2048, alias `retailflow`, válida hasta 2054) |
+| `keystore.properties` | Ruta, alias y contraseñas de la llave |
+| `app/build.gradle.kts` | `signingConfigs.release`, que lee `keystore.properties` |
+
+Para generar de nuevo el APK firmado:
+```bash
+./gradlew :app:assembleRelease
+```
+Queda en `app/build/outputs/apk/release/app-release.apk`.
+
+> La pauta pide entregar la llave en el repositorio. En un proyecto real, el `.jks` y sus contraseñas **nunca** se suben a GitHub.
+
+Verificación de la llave y de la firma del APK (salida real de `keytool` y `apksigner`):
+
+![APK firmado y llave .jks](docs/firma-apk.png)
 
 ---
 
@@ -87,54 +168,16 @@ com.example.retailflow/
 ├── data/
 │   ├── AccessZones.kt       # Lista única de accesos
 │   ├── local/               # Entidades Room, DAOs y AppDatabase (SQLite)
-│   │   ├── AppDatabase.kt
-│   │   ├── FlowEntryEntity.kt
-│   │   ├── HistoryDao.kt
-│   │   ├── HistoryEntity.kt
-│   │   ├── ShiftAccessEntity.kt
-│   │   ├── UserDao.kt
-│   │   └── UserEntity.kt
 │   ├── remote/              # Retrofit: ApiService, RetrofitClient, DTOs y mapper
-│   └── repository/          # Única puerta a los datos para los ViewModels
-│       ├── FlowRepository.kt
-│       ├── RemoteTurnoRepository.kt
-│       └── UserRepository.kt
-├── domain/
-│   ├── AccessStatsCalculator.kt
-│   └── ShiftSummarizer.kt   # Convierte los registros en vivo en un turno del historial
-├── navigation/
-│   ├── AppNavGraph.kt       # NavHost completo y transiciones animadas
-│   └── Route.kt             # Rutas centralizadas con Sealed Classes
+│   │   └── weather/         # API externa Open-Meteo: WeatherApi y DTOs
+│   └── repository/          # FlowRepository, RemoteTurnoRepository, UserRepository, WeatherRepository
+├── domain/                  # AccessStatsCalculator, ShiftSummarizer
+├── navigation/              # AppNavGraph (NavHost y transiciones) y Route
 ├── ui/
-│   ├── components/          # Barras, AgeCounterRow, AppearAnimated, CloudSyncCard, ConversionBar, EditEntryDialog, UserAvatar
-│   ├── screens/             # Pantallas Composable (Login, Register, Dashboard, Capture, Cloud, etc.)
-│   ├── theme/               # Paleta de colores, tipografía y tema Material 3
-│   └── viewmodel/           # AuthViewModel, HistoryViewModel, CloudViewModel y AppViewModelFactory
+│   ├── components/          # Barras, CloudSyncCard, WeatherCard, EditEntryDialog, UserAvatar, ...
+│   ├── screens/             # Pantallas Composable
+│   ├── theme/               # Colores, tipografía y tema Material 3
+│   └── viewmodel/           # AuthViewModel, HistoryViewModel, CloudViewModel, WeatherViewModel y AppViewModelFactory
 ├── util/                    # Validators, PasswordHasher, FlowCalculations, ShiftReport, ImageUtils
 └── MainActivity.kt          # Punto de entrada: Scaffold y barras
 ```
-
----
-
-## ▶️ Compilar y probar
-
-Gradle debe ejecutarse con **JDK 17 o 21**. Kotlin 2.0.21 no reconoce JDK 25, que es el que trae la versión actual de Android Studio.
-
-```bash
-./gradlew :app:assembleDebug
-```
-
-```bash
-./gradlew :app:testDebugUnitTest
-```
-
-Los tests corren sobre **JUnit 5**:
-
-| Test | Herramientas | Qué comprueba |
-|---|---|---|
-| `ApiServiceTest` | Kotest + MockWebServer | Método, ruta y JSON de cada petición, y la lectura de la respuesta |
-| `RetrofitClientTest` | Kotest + MockWebServer | URL base, tiempos de espera y armado de rutas |
-| `RemoteTurnoRepositoryTest` | Kotest + MockK | Éxitos, errores 404/500 y falta de conexión |
-| `CloudViewModelTest` | Kotest + MockK + coroutines-test | Estados de la lista y acciones de la tarjeta Nube |
-| `TurnoMapperTest` | Kotest | Conversión de un turno de Room al JSON del backend |
-| `ValidatorsTest`, `FlowCalculationsTest`, ... | JUnit 5 | Lógica pura de la app |
