@@ -14,6 +14,9 @@ sealed class Route(val path: String) {
     }
     object Profile : Route("profile")
     object Cloud : Route("cloud_shifts")
+    object EditShift : Route("edit_shift/{shiftId}") {
+        fun createRoute(shiftId: Int) = "edit_shift/$shiftId"
+    }
 
     companion object {
         /** Pantallas sin barra superior/inferior (flujo de acceso). */
@@ -21,5 +24,7 @@ sealed class Route(val path: String) {
             route == Login.path || route == Register.path || route == RecoverPassword.path
 
         fun isShiftDetail(route: String?) = route != null && route.startsWith("shift_detail")
+
+        fun isEditShift(route: String?) = route != null && route.startsWith("edit_shift")
     }
 }

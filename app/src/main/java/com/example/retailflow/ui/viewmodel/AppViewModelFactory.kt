@@ -25,6 +25,7 @@ class AppViewModelFactory(
         modelClass.isAssignableFrom(AuthViewModel::class.java) -> AuthViewModel(userRepository) as T
         modelClass.isAssignableFrom(CloudViewModel::class.java) -> CloudViewModel(flowRepository, remoteRepository) as T
         modelClass.isAssignableFrom(WeatherViewModel::class.java) -> WeatherViewModel(weatherRepository) as T
+        modelClass.isAssignableFrom(EditShiftViewModel::class.java) -> EditShiftViewModel(flowRepository) as T
         else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
 }

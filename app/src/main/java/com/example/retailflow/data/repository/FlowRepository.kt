@@ -64,6 +64,29 @@ class FlowRepository(
             shiftId
         }
 
+    // ---------- EDITAR UN TURNO CERRADO ----------
+
+    suspend fun getShift(shiftId: Int): HistoryEntity? = dao.getHistoryById(shiftId)
+
+    suspend fun getShiftStats(shiftId: Int): List<ShiftAccessEntity> = dao.getAccessStatsForShift(shiftId)
+
+    /**
+     * UPDATE del historial: guarda el turno editado y reemplaza sus estadísticas por acceso
+     * en una transacción. Si el turno estaba en la nube, también se actualiza allá (PUT).
+     * Devuelve el error de la nube, si lo hubo: el cambio local ya quedó guardado igual.
+     */
+    suspend fun updateShift(shift: HistoryEntity, stats: List<ShiftAccessEntity>): Result<Unit> {
+        db.withTransaction {
+            dao.updateRecord(shift)
+            dao.deleteAccessStatsForShift(shift.id)
+            dao.insertAccessStats(stats)
+        }
+        val remoteId = shift.remoteId ?: return Result.success(Unit)
+        // PUT reemplaza todo el turno: se lee antes la observación para no borrarla
+        val notes = remote.getById(remoteId).getOrElse { return Result.failure(it) }.notes
+        return remote.update(remoteId, shift.toRequest(notes)).map { }
+    }
+
     // ---------- NUBE (Retrofit) ----------
 
     /** POST: sube un turno y guarda en Room el id que asignó el servidor. */

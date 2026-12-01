@@ -48,6 +48,17 @@ interface HistoryDao {
     )
     fun getAccessTotals(): Flow<List<AccessTotals>>
 
+    // --- EDITAR UN TURNO CERRADO ---
+    @Update
+    suspend fun updateRecord(record: HistoryEntity)
+
+    @Query("SELECT * FROM shift_access_stats WHERE shiftId = :shiftId")
+    suspend fun getAccessStatsForShift(shiftId: Int): List<ShiftAccessEntity>
+
+    // Al editar se reemplazan todas las estadísticas del turno por las nuevas
+    @Query("DELETE FROM shift_access_stats WHERE shiftId = :shiftId")
+    suspend fun deleteAccessStatsForShift(shiftId: Int)
+
     // Turnos que todavía no tienen estadísticas por acceso (guardados antes de esta versión)
     @Query("SELECT * FROM flow_history WHERE id NOT IN (SELECT shiftId FROM shift_access_stats)")
     suspend fun getShiftsWithoutStats(): List<HistoryEntity>

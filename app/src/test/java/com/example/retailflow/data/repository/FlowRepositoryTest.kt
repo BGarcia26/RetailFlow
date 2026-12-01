@@ -173,6 +173,50 @@ class FlowRepositoryTest : FunSpec({
         coVerify(exactly = 0) { dao.setRemoteId(any(), any()) }
     }
 
+    test("getShift y getShiftStats leen de Room") {
+        coEvery { dao.getHistoryById(4) } returns TestTurnos.shift(id = 4)
+        coEvery { dao.getAccessStatsForShift(4) } returns emptyList()
+
+        repo.getShift(4)?.id shouldBe 4
+        repo.getShiftStats(4) shouldBe emptyList()
+    }
+
+    test("updateShift de un turno local reemplaza el turno y sus estadísticas sin llamar a la nube") {
+        val stats = listOf(ShiftAccessEntity(shiftId = 4, accessName = "A", totalPeople = 3, buyersCount = 1))
+        coEvery { dao.updateRecord(any()) } just Runs
+        coEvery { dao.deleteAccessStatsForShift(4) } just Runs
+        coEvery { dao.insertAccessStats(stats) } just Runs
+
+        repo.updateShift(TestTurnos.shift(id = 4, remoteId = null), stats).isSuccess shouldBe true
+
+        coVerify { dao.updateRecord(any()); dao.deleteAccessStatsForShift(4); dao.insertAccessStats(stats) }
+        coVerify(exactly = 0) { remote.update(any(), any()) }
+    }
+
+    test("updateShift de un turno subido hace PUT conservando la observación de la nube") {
+        coEvery { dao.updateRecord(any()) } just Runs
+        coEvery { dao.deleteAccessStatsForShift(4) } just Runs
+        coEvery { dao.insertAccessStats(any()) } just Runs
+        coEvery { remote.getById(40) } returns Result.success(TestTurnos.response(40, notes = "Llovió"))
+        coEvery { remote.update(40, any()) } returns Result.success(TestTurnos.response(40, notes = "Llovió"))
+
+        repo.updateShift(TestTurnos.shift(id = 4, remoteId = 40), emptyList()).isSuccess shouldBe true
+
+        coVerify { remote.update(40, match { it.notes == "Llovió" }) }
+    }
+
+    test("si no se puede leer la nube, el cambio local queda y se informa el error") {
+        coEvery { dao.updateRecord(any()) } just Runs
+        coEvery { dao.deleteAccessStatsForShift(4) } just Runs
+        coEvery { dao.insertAccessStats(any()) } just Runs
+        coEvery { remote.getById(40) } returns Result.failure(ApiException("Sin conexión"))
+
+        repo.updateShift(TestTurnos.shift(id = 4, remoteId = 40), emptyList()).isFailure shouldBe true
+
+        coVerify { dao.updateRecord(any()) }
+        coVerify(exactly = 0) { remote.update(any(), any()) }
+    }
+
     test("unlinkFromCloud deja el turno como solo local") {
         coEvery { dao.setRemoteId(5, null) } just Runs
         repo.unlinkFromCloud(5)

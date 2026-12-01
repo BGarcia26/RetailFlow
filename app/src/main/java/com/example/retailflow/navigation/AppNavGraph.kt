@@ -7,6 +7,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -14,6 +16,7 @@ import com.example.retailflow.ui.screens.CaptureScreen
 import com.example.retailflow.ui.screens.CloudShiftsScreen
 import com.example.retailflow.ui.screens.DashboardScreen
 import com.example.retailflow.ui.screens.DemographicsScreen
+import com.example.retailflow.ui.screens.EditShiftScreen
 import com.example.retailflow.ui.screens.HistoryScreen
 import com.example.retailflow.ui.screens.LoginScreen
 import com.example.retailflow.ui.screens.ProfileScreen
@@ -22,6 +25,7 @@ import com.example.retailflow.ui.screens.RegisterScreen
 import com.example.retailflow.ui.screens.ShiftDetailScreen
 import com.example.retailflow.ui.viewmodel.AuthViewModel
 import com.example.retailflow.ui.viewmodel.CloudViewModel
+import com.example.retailflow.ui.viewmodel.EditShiftViewModel
 import com.example.retailflow.ui.viewmodel.HistoryViewModel
 import com.example.retailflow.ui.viewmodel.WeatherViewModel
 
@@ -40,6 +44,8 @@ fun AppNavGraph(
     authViewModel: AuthViewModel,
     cloudViewModel: CloudViewModel,
     weatherViewModel: WeatherViewModel,
+    // Para los ViewModels que viven solo mientras está abierta su pantalla (ej: Editar turno)
+    factory: ViewModelProvider.Factory,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -119,7 +125,19 @@ fun AppNavGraph(
                 shiftId = shiftId,
                 viewModel = historyViewModel,
                 cloudViewModel = cloudViewModel,
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onEditClick = { navController.navigate(Route.EditShift.createRoute(shiftId)) }
+            )
+        }
+
+        composable(Route.EditShift.path) { backStackEntry ->
+            val shiftId = backStackEntry.arguments?.getString("shiftId")?.toIntOrNull() ?: 0
+            // ViewModel propio de esta pantalla: se descarta al salir del formulario
+            val editViewModel: EditShiftViewModel = viewModel(factory = factory)
+            EditShiftScreen(
+                shiftId = shiftId,
+                viewModel = editViewModel,
+                onDone = { navController.popBackStack() }
             )
         }
 
