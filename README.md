@@ -48,6 +48,7 @@ Permite a los supervisores de tienda registrar en tiempo real ingresos por rango
    * Editar un registro (`EditEntryDialog`) recalcula edad, tipo de visita y tamaño del grupo. Borrarlo ofrece "Deshacer".
 7. **📜 Historial y Detalles (`HistoryScreen` / `ShiftDetailScreen`):**
    * Cierre de turno con confirmación. Se guarda primero en Room y luego se sube al microservicio. Si no hay conexión el turno no se pierde: queda "📱 Solo en el teléfono" y se puede subir después.
+   * **Editar un turno ya cerrado (`EditShiftScreen`):** fecha, horario, personas y compradores por acceso, edades y tipo de visita. El total se calcula desde los accesos, las edades deben sumar ese total y los compradores no pueden superar a las personas de su acceso. Se recalculan el % de tránsito, el resumen por acceso y las estadísticas del Dashboard. Si el turno está en la nube, también se actualiza allá (PUT) conservando su observación.
    * Tarjeta **Nube** en el detalle: subir (POST), ver la observación (GET), editarla (PUT) y eliminar la copia del servidor (DELETE).
    * Compartir el reporte de un turno con `Intent.ACTION_SEND`.
 8. **☁️ Turnos en la Nube (`CloudShiftsScreen`):**
@@ -70,7 +71,7 @@ URL base en producción (Render): `https://retailflow-api-7kxw.onrender.com/`
 | GET | `/api/turnos` | Pantalla "Turnos en la nube" |
 | GET | `/api/turnos/{id}` | Tarjeta Nube del detalle (lee la observación) |
 | POST | `/api/turnos` | Al cerrar un turno o con "Subir a la nube" |
-| PUT | `/api/turnos/{id}` | "Editar" la observación del turno |
+| PUT | `/api/turnos/{id}` | "Editar" la observación o editar un turno cerrado que ya estaba en la nube |
 | DELETE | `/api/turnos/{id}` | "Eliminar" la copia de la nube |
 | GET | `/api/health` | Comprobar que el servicio está activo (y despertarlo) |
 
@@ -124,12 +125,13 @@ adb install apk/RetailFlow-release.apk
 ```
 El segundo comando corre los tests, genera el reporte en `app/build/reports/jacoco/jacocoLogicReport/html/index.html` y **falla si la cobertura de la lógica baja del 80 %**.
 
-**Resultado:** 101 tests, todos pasan. Cobertura de la lógica (ViewModels, Repositories, capa remota, domain y util): **97,9 % de líneas**, 92,4 % de instrucciones y 80,5 % de ramas. Las pantallas Compose quedan fuera de la medición; también `ImageUtils`, que solo funciona en un dispositivo.
+**Resultado:** 124 tests, todos pasan. Cobertura de la lógica (ViewModels, Repositories, capa remota, domain y util): **98,1 % de líneas**, 92,8 % de instrucciones y 79,7 % de ramas. Las pantallas Compose quedan fuera de la medición; también `ImageUtils`, que solo funciona en un dispositivo.
 
 | Test | Herramientas | Qué comprueba |
 |---|---|---|
 | `AuthViewModelTest` | Kotest + MockK + coroutines-test | Login, registro, validaciones, sesión y foto de perfil |
 | `HistoryViewModelTest` | Kotest + MockK + coroutines-test | Captura, edición, borrado, temporizador y cierre de turno con subida a la nube |
+| `EditShiftViewModelTest`, `ShiftEditFormTest` | Kotest + MockK | Editar un turno cerrado: validaciones, recálculos y guardado en Room y la nube |
 | `CloudViewModelTest`, `WeatherViewModelTest` | Kotest + MockK | Estados de la nube y del clima |
 | `FlowRepositoryTest`, `UserRepositoryTest` | Kotest + MockK | Room + nube, transacciones, registro y login |
 | `RemoteTurnoRepositoryTest`, `WeatherRepositoryTest` | Kotest + MockK | Éxitos, errores HTTP y falta de conexión |
@@ -171,13 +173,13 @@ com.example.retailflow/
 │   ├── remote/              # Retrofit: ApiService, RetrofitClient, DTOs y mapper
 │   │   └── weather/         # API externa Open-Meteo: WeatherApi y DTOs
 │   └── repository/          # FlowRepository, RemoteTurnoRepository, UserRepository, WeatherRepository
-├── domain/                  # AccessStatsCalculator, ShiftSummarizer
+├── domain/                  # AccessStatsCalculator, ShiftSummarizer, ShiftEditForm
 ├── navigation/              # AppNavGraph (NavHost y transiciones) y Route
 ├── ui/
 │   ├── components/          # Barras, CloudSyncCard, WeatherCard, EditEntryDialog, UserAvatar, ...
 │   ├── screens/             # Pantallas Composable
 │   ├── theme/               # Colores, tipografía y tema Material 3
-│   └── viewmodel/           # AuthViewModel, HistoryViewModel, CloudViewModel, WeatherViewModel y AppViewModelFactory
+│   └── viewmodel/           # AuthViewModel, HistoryViewModel, CloudViewModel, WeatherViewModel, EditShiftViewModel y AppViewModelFactory
 ├── util/                    # Validators, PasswordHasher, FlowCalculations, ShiftReport, ImageUtils
 └── MainActivity.kt          # Punto de entrada: Scaffold y barras
 ```
