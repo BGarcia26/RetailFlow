@@ -6,6 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -37,7 +38,8 @@ fun ShiftDetailScreen(
     shiftId: Int,
     viewModel: HistoryViewModel,
     cloudViewModel: CloudViewModel,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onEditClick: () -> Unit
 ) {
     val historyList by viewModel.historyList.collectAsState()
     val context = LocalContext.current
@@ -118,6 +120,13 @@ fun ShiftDetailScreen(
                     )
                 }
             }
+        }
+
+        // UPDATE del historial: corregir un turno ya cerrado
+        Button(onClick = onEditClick, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.Edit, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Editar turno")
         }
 
         // 2. Conversión Comercial (Compradores vs Fuga)

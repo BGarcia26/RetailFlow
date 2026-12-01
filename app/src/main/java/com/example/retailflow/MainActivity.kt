@@ -74,7 +74,7 @@ fun RetailFlowApp() {
     // currentRoute es null el primer instante: no se muestran barras hasta saber en qué pantalla estamos
     val showBars = currentRoute != null && !Route.isAuthRoute(currentRoute)
     val isSecondaryScreen = currentRoute == Route.Demographics.path ||
-        Route.isShiftDetail(currentRoute) || currentRoute == Route.Cloud.path
+        Route.isShiftDetail(currentRoute) || currentRoute == Route.Cloud.path || Route.isEditShift(currentRoute)
 
     val topBarTitle = when {
         currentRoute == Route.Dashboard.path -> "Rincón Sur - Accesos"
@@ -83,6 +83,7 @@ fun RetailFlowApp() {
         currentRoute == Route.History.path -> "Historial de Flujos"
         Route.isShiftDetail(currentRoute) -> "Detalle del Turno"
         currentRoute == Route.Cloud.path -> "Turnos en la Nube"
+        Route.isEditShift(currentRoute) -> "Editar Turno"
         currentRoute == Route.Profile.path -> "Perfil de Supervisor"
         else -> "RetailFlow"
     }
@@ -124,6 +125,7 @@ fun RetailFlowApp() {
             authViewModel = authViewModel,
             cloudViewModel = cloudViewModel,
             weatherViewModel = weatherViewModel,
+            factory = factory,
             modifier = Modifier.padding(innerPadding)
         )
     }

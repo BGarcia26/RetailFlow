@@ -34,7 +34,8 @@ fun AppBottomBar(navController: NavController) {
             // "Detalle de turno" es hija de Historial: la pestaña Historial sigue marcada
             val selected = currentRoute == item.route ||
                 (item.route == Route.History.path &&
-                    (Route.isShiftDetail(currentRoute) || currentRoute == Route.Cloud.path))
+                    (Route.isShiftDetail(currentRoute) || currentRoute == Route.Cloud.path ||
+                        Route.isEditShift(currentRoute)))
 
             NavigationBarItem(
                 selected = selected,
